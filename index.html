@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Movimiento Armónico Simple Amortiguado — Física Universitaria</title>
+
+<!-- MathJax -->
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], tags:'ams' },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+};
+</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#1565C0;--blue-light:#E3F2FD;--blue-mid:#1976D2;
+  --green:#1B5E20;--green-light:#E8F5E9;
+  --red:#B71C1C;--red-light:#FFEBEE;
+  --orange:#E65100;--orange-light:#FFF3E0;
+  --purple:#4A148C;--purple-light:#F3E5F5;
+  --teal:#004D40;--teal-light:#E0F2F1;
+  --gray:#37474F;--gray-light:#ECEFF1;--gray-bg:#F8FAFC;
+  --gold:#F9A825;
+  --font-main:'Segoe UI',system-ui,sans-serif;
+  --font-mono:'Fira Mono','Consolas',monospace;
+  --shadow:0 2px 16px rgba(0,0,0,.10);
+  --radius:10px;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-main);color:var(--gray);background:var(--gray-bg);line-height:1.75;font-size:16.5px}
+h1,h2,h3,h4{font-weight:700;line-height:1.25}
+a{color:var(--blue-mid);text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin-bottom:1.1em}
+mjx-container{overflow-x:auto;max-width:100%}
+
+/* ===== LAYOUT ===== */
+.wrap{max-width:960px;margin:0 auto;padding:0 1.4rem}
+
+/* ===== HERO ===== */
+.hero{background:linear-gradient(135deg,#0D47A1 0%,#1565C0 50%,#006064 100%);
+  color:#fff;padding:3.8rem 1.4rem 3rem;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.hero-title{font-size:2.6rem;font-weight:900;letter-spacing:-.5px;margin-bottom:.5rem;position:relative}
+.hero-subtitle{font-size:1.15rem;opacity:.88;position:relative;max-width:620px;margin:0 auto 1.8rem}
+.hero-wave{display:block;width:100%;margin-top:2rem;opacity:.25}
+.badge-row{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;position:relative}
+.badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+  color:#fff;padding:.28rem .85rem;border-radius:999px;font-size:.82rem;backdrop-filter:blur(4px)}
+
+/* ===== TOC ===== */
+.toc-card{background:#fff;border-left:5px solid var(--blue);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:1.6rem 2rem;margin:2.2rem 0}
+.toc-card h2{color:var(--blue);font-size:1.1rem;margin-bottom:1rem}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.3rem .6rem}
+.toc-grid a{font-size:.9rem;color:var(--blue-mid);padding:.15rem 0;display:block}
+.toc-grid a::before{content:'§ ';opacity:.5}
+
+/* ===== SECTIONS ===== */
+section{padding:2.6rem 0 1rem}
+.section-header{display:flex;align-items:center;gap:.7rem;margin-bottom:1.5rem;border-bottom:3px solid var(--blue-light);padding-bottom:.7rem}
+.section-num{background:var(--blue);color:#fff;width:2.1rem;height:2.1rem;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700;flex-shrink:0}
+.section-header h2{font-size:1.6rem;color:var(--blue);margin:0}
+
+/* ===== CARDS ===== */
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:1.5rem 1.8rem;margin-bottom:1.4rem}
+.card-blue{border-top:4px solid var(--blue)}
+.card-green{border-top:4px solid var(--green)}
+.card-red{border-top:4px solid var(--red)}
+.card-orange{border-top:4px solid var(--orange)}
+.card-purple{border-top:4px solid var(--purple)}
+.card-teal{border-top:4px solid var(--teal)}
+.card-gold{border-top:4px solid var(--gold)}
+
+/* ===== BOXES ===== */
+.box{border-radius:8px;padding:1.1rem 1.4rem;margin:1.1rem 0}
+.box-formula{background:var(--blue-light);border:1.5px solid #90CAF9;text-align:center;padding:1.3rem 1.5rem}
+.box-nota{background:var(--green-light);border-left:5px solid var(--green);font-size:.95rem}
+.box-historia{background:var(--orange-light);border-left:5px solid var(--orange)}
+.box-analogia{background:var(--purple-light);border-left:5px solid var(--purple)}
+.box-alerta{background:var(--red-light);border-left:5px solid var(--red)}
+.box-teal{background:var(--teal-light);border-left:5px solid var(--teal)}
+.box-code{background:#263238;color:#ECEFF1;border-radius:8px;padding:1.2rem 1.4rem;font-family:var(--font-mono);font-size:.85rem;overflow-x:auto;margin:1rem 0;line-height:1.55}
+.box-code .kw{color:#80CBC4}.box-code .fn{color:#82AAFF}.box-code .cm{color:#546E7A;font-style:italic}
+.box-code .str{color:#C3E88D}.box-code .num{color:#F78C6C}.box-code .op{color:#89DDFF}
+
+.label{display:inline-block;padding:.18rem .6rem;border-radius:4px;font-size:.78rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.label-sub{background:#BBDEFB;color:#0D47A1}
+.label-crit{background:#C8E6C9;color:#1B5E20}
+.label-sobre{background:#FFCDD2;color:#B71C1C}
+
+/* ===== TIMELINE ===== */
+.timeline{position:relative;padding-left:2.5rem}
+.timeline::before{content:'';position:absolute;left:.75rem;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--blue),var(--teal))}
+.tl-item{position:relative;margin-bottom:1.6rem}
+.tl-dot{position:absolute;left:-2.5rem;top:.25rem;width:1rem;height:1rem;border-radius:50%;
+  background:var(--blue);border:2.5px solid #fff;box-shadow:0 0 0 2px var(--blue)}
+.tl-year{font-weight:700;color:var(--blue);font-size:.85rem}
+.tl-text{font-size:.95rem;margin-top:.1rem}
+
+/* ===== PARAM TABLE ===== */
+.param-table{width:100%;border-collapse:collapse;margin:1rem 0}
+.param-table th{background:var(--blue);color:#fff;padding:.65rem 1rem;text-align:left;font-size:.9rem}
+.param-table td{padding:.6rem 1rem;border-bottom:1px solid #E0E0E0;font-size:.92rem;vertical-align:top}
+.param-table tr:nth-child(even) td{background:#F5F5F5}
+.param-table tr:hover td{background:var(--blue-light)}
+
+/* ===== CASE GRID ===== */
+.case-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.2rem;margin:1.2rem 0}
+.case-card{border-radius:var(--radius);padding:1.3rem 1.5rem;box-shadow:var(--shadow)}
+.case-sub{background:linear-gradient(135deg,#E3F2FD,#BBDEFB);border-top:4px solid var(--blue)}
+.case-crit{background:linear-gradient(135deg,#E8F5E9,#C8E6C9);border-top:4px solid var(--green)}
+.case-sobre{background:linear-gradient(135deg,#FFEBEE,#FFCDD2);border-top:4px solid var(--red)}
+.case-card h3{font-size:1rem;margin-bottom:.5rem}
+
+/* ===== CANVAS CHART ===== */
+.chart-wrap{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:1.2rem;margin:1.4rem 0}
+.chart-wrap canvas{display:block;width:100%!important}
+.chart-controls{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:.9rem;align-items:center}
+.ctrl-group{display:flex;align-items:center;gap:.4rem;font-size:.85rem}
+.ctrl-group label{min-width:70px;color:var(--gray)}
+.ctrl-group input[type=range]{width:110px;accent-color:var(--blue)}
+.ctrl-val{font-weight:700;color:var(--blue);min-width:38px}
+.btn-reset{background:var(--blue);color:#fff;border:none;border-radius:6px;padding:.35rem .9rem;cursor:pointer;font-size:.83rem}
+.btn-reset:hover{background:var(--blue-mid)}
+
+/* ===== PROBLEM CARDS ===== */
+.prob-card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:1.6rem;overflow:hidden}
+.prob-header{background:linear-gradient(90deg,var(--blue),var(--blue-mid));color:#fff;padding:.9rem 1.4rem;display:flex;justify-content:space-between;align-items:center}
+.prob-header h3{font-size:1rem;margin:0}
+.prob-badge{background:rgba(255,255,255,.2);border-radius:999px;padding:.15rem .7rem;font-size:.78rem}
+.prob-body{padding:1.3rem 1.5rem}
+.tool-tag{display:inline-flex;align-items:center;gap:.3rem;background:var(--orange-light);border:1px solid #FFCC80;color:var(--orange);border-radius:6px;padding:.2rem .7rem;font-size:.8rem;font-weight:600;margin-bottom:.8rem}
+
+/* ===== ACCORDION ===== */
+details{background:#fff;border-radius:8px;box-shadow:var(--shadow);margin-bottom:.8rem;overflow:hidden}
+summary{padding:1rem 1.4rem;cursor:pointer;font-weight:600;color:var(--blue);list-style:none;display:flex;justify-content:space-between}
+summary::after{content:'▸';transition:transform .25s}
+details[open] summary::after{transform:rotate(90deg)}
+details[open] summary{border-bottom:1px solid #E0E0E0}
+.details-body{padding:1.2rem 1.5rem;font-size:.95rem}
+
+/* ===== QUOTE ===== */
+.quote{border-left:4px solid var(--gold);background:#FFFDE7;padding:1rem 1.4rem;border-radius:0 8px 8px 0;margin:1.2rem 0;font-style:italic}
+.quote cite{display:block;margin-top:.5rem;font-style:normal;font-size:.85rem;color:#777}
+
+/* ===== FOOTER ===== */
+footer{background:var(--gray);color:#B0BEC5;text-align:center;padding:2rem 1rem;margin-top:3rem;font-size:.88rem}
+footer a{color:#90CAF9}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:600px){
+  .hero-title{font-size:1.8rem}
+  .case-grid{grid-template-columns:1fr}
+  .chart-controls{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ HERO ══════════ -->
+<header class="hero">
+  <div class="hero-title">Movimiento Armónico Simple Amortiguado</div>
+  <p class="hero-subtitle">Una exploración física, matemática e histórica del oscilador con disipación de energía — desde la ecuación diferencial hasta sus aplicaciones en ingeniería</p>
+  <div class="badge-row">
+    <span class="badge">⚙ Mecánica Clásica</span>
+    <span class="badge">∂ Ecuaciones Diferenciales</span>
+    <span class="badge">📐 Física Universitaria</span>
+    <span class="badge">🐍 Python · GeoGebra</span>
+  </div>
+</header>
+
+<!-- ══════════ WRAP ══════════ -->
+<div class="wrap">
+
+<!-- TOC -->
+<div class="toc-card">
+  <h2>📋 Tabla de contenido</h2>
+  <div class="toc-grid">
+    <a href="#historia">1. Historia y contexto</a>
+    <a href="#modelo">2. El modelo físico</a>
+    <a href="#ecuacion">3. Ecuación de movimiento</a>
+    <a href="#matematica">4. Anexo matemático — ED</a>
+    <a href="#solucion">5. Solución general</a>
+    <a href="#clasificacion">6. Clasificación del movimiento</a>
+    <a href="#parametros">7. Parámetros y su efecto</a>
+    <a href="#simulador">8. Simulador interactivo</a>
+    <a href="#energia">9. Energía y disipación</a>
+    <a href="#analogias">10. Analogías y aplicaciones</a>
+    <a href="#problemas">11. Problemas — GeoGebra y Python</a>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     §1 HISTORIA
+════════════════════════════════ -->
+<section id="historia">
+<div class="section-header">
+  <div class="section-num">1</div>
+  <h2>Historia y contexto</h2>
+</div>
+
+<div class="card card-orange">
+<p>El movimiento oscilatorio es tan antiguo como la observación misma. Antes de que existieran los relojes de cuarzo, los astrónomos y científicos usaron péndulos — osciladores naturales — para medir el tiempo con una precisión sin precedentes. Pero la realidad siempre trajo consigo una incomodidad inevitable: los péndulos, los resortes y las cuerdas dejan de oscilar. La pregunta fue, durante siglos, <em>¿por qué?</em> y <em>¿cómo modelarlo?</em></p>
+
+<div class="timeline">
+  <div class="tl-item">
+    <div class="tl-dot"></div>
+    <div class="tl-year">~1583 — Galileo Galilei</div>
+    <div class="tl-text">Observa que un péndulo largo tarda el mismo tiempo en oscilar independientemente de la amplitud (isocronismo). No modela el amortiguamiento, pero describe el movimiento periódico de forma cuantitativa por primera vez.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-dot"></div>
+    <div class="tl-year">1660 — Robert Hooke</div>
+    <div class="tl-text">Enuncia la ley de elasticidad: <em>«Ut tensio, sic vis»</em> (la fuerza es proporcional al estiramiento). Esto establece la fuerza restauradora del resorte: $F = -kx$, piedra angular de todo oscilador.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-dot"></div>
+    <div class="tl-year">1687 — Isaac Newton</div>
+    <div class="tl-text">Publica los <em>Principia Mathematica</em>. Su segunda ley $\vec{F} = m\vec{a}$ es el lenguaje en que se escribe toda la dinámica del oscilador amortiguado. Newton también estudia la resistencia del aire proporcional a la velocidad.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-dot"></div>
+    <div class="tl-year">1743 — Jean le Rond d'Alembert</div>
+    <div class="tl-text">Reformula la dinámica con su principio de virtual work y establece el marco para las ecuaciones diferenciales de movimiento. Estudia sistemas con resistencia lineal a la velocidad.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-dot"></div>
+    <div class="tl-year">~1820 — Charles-Augustin de Coulomb</div>
+    <div class="tl-text">Distingue dos tipos de fricción en oscilaciones: la viscosa (proporcional a la velocidad, $F_r = -bv$) y la seca (de Coulomb, constante). El MAS amortiguado clásico asume fricción viscosa.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-dot"></div>
+    <div class="tl-year">1877 — Lord Rayleigh (John William Strutt)</div>
+    <div class="tl-text">En su obra <em>Theory of Sound</em>, Rayleigh sistematiza el tratamiento matemático completo de las oscilaciones amortiguadas y forzadas, incluyendo la resonancia. Define formalmente los tres regímenes de amortiguamiento.</div>
+    <div style="margin-top:.9rem;border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.22)">
+      <img src="img_rayleigh_lab.png" alt="Laboratorio victoriano con el libro Theory of Sound 1877"
+           style="width:100%;display:block;max-height:340px;object-fit:cover;">
+      <p style="font-size:.78rem;color:#888;text-align:center;margin:0;padding:.4rem .6rem;background:#FAF8F3;font-style:italic;">
+        Atmósfera del laboratorio de física del siglo XIX — época en que Rayleigh publicó <em>Theory of Sound</em> (1877)
+      </p>
+    </div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-dot"></div>
+    <div class="tl-year">Siglo XX — Ingeniería moderna</div>
+    <div class="tl-text">Los osciladores amortiguados aparecen en ingeniería civil (amortiguadores sísmicos), automotriz (suspensiones), electrónica (circuitos RLC), acústica e incluso biología (movimiento ciliar). El modelo matemático de Rayleigh sigue siendo el estándar.</div>
+  </div>
+</div>
+</div>
+
+<div class="quote">
+"Natura non facit saltus" — la naturaleza no da saltos. Las oscilaciones que observamos en el mundo real siempre decaen suavemente hacia el equilibrio: ese decaimiento es exactamente lo que estudiamos aquí.
+<cite>— Principio atribuido a Leibniz, fundamental en la física de oscilaciones amortiguadas</cite>
+</div>
+</section>
+
+<!-- ══════════════════════════════
+     §2 MODELO FÍSICO
+════════════════════════════════ -->
+<section id="modelo">
+<div class="section-header">
+  <div class="section-num">2</div>
+  <h2>El modelo físico</h2>
+</div>
+
+<div class="card card-blue">
+<h3 style="color:var(--blue);margin-bottom:.8rem">2.1 El sistema masa–resorte–amortiguador</h3>
+<p>Imagina que eres un nadador que intenta nadar contra la corriente. Si el agua estuviera quieta, podrías ir y volver indefinidamente sin cansarte (oscilación pura). Pero el agua te frena con una resistencia proporcional a qué tan rápido te mueves. Cuanto más rápido nadas, más te frena. Eso es exactamente la fricción viscosa en un oscilador amortiguado.</p>
+<p>El sistema físico canónico consiste en tres elementos:</p>
+
+<div class="case-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+  <div class="card" style="border-top:4px solid var(--blue);text-align:center;padding:1rem">
+    <div style="font-size:2rem">🔵</div>
+    <strong>Masa $m$</strong>
+    <p style="font-size:.88rem;margin-top:.4rem">Almacena energía cinética $\frac{1}{2}mv^2$. Es el <em>elemento inercial</em>: se resiste a cambiar su estado de movimiento.</p>
+  </div>
+  <div class="card" style="border-top:4px solid var(--green);text-align:center;padding:1rem">
+    <div style="font-size:2rem">🌀</div>
+    <strong>Resorte $k$</strong>
+    <p style="font-size:.88rem;margin-top:.4rem">Almacena energía potencial $\frac{1}{2}kx^2$ y genera la fuerza restauradora $F_k = -kx$ que siempre apunta hacia el equilibrio.</p>
+  </div>
+  <div class="card" style="border-top:4px solid var(--red);text-align:center;padding:1rem">
+    <div style="font-size:2rem">🛢️</div>
+    <strong>Amortiguador $b$</strong>
+    <p style="font-size:.88rem;margin-top:.4rem">Disipa energía en forma de calor. Genera una fuerza de rozamiento viscosa $F_b = -b\dot{x}$ opuesta a la velocidad.</p>
+  </div>
+</div>
+
+<div class="box box-nota">
+<strong>📌 Nota clave:</strong> El amortiguador actúa como el <em>freno del sistema</em>. Si $b=0$, tenemos oscilación pura (MAS ideal). Si $b$ crece, el sistema oscila cada vez menos hasta que deja de hacerlo por completo.
+</div>
+
+<h3 style="color:var(--blue);margin-top:1.3rem;margin-bottom:.7rem">2.2 Diagrama de fuerzas</h3>
+<p>Tomamos como positivo el desplazamiento hacia abajo (o hacia la derecha, según la orientación). Cuando la masa se desplaza una distancia $x$ desde su posición de equilibrio:</p>
+
+<div class="box box-formula">
+$$\sum F = F_{\text{resorte}} + F_{\text{amortiguador}} = ma$$
+$$-kx - b\frac{dx}{dt} = m\frac{d^2x}{dt^2}$$
+</div>
+
+<div class="box box-analogia">
+<strong>🎯 Analogía del automóvil:</strong> Los amortiguadores de un coche son literalmente el mismo sistema. El resorte es el muelle de la suspensión; la masa es el cuerpo del vehículo; el amortiguador es el pistón hidráulico. Si el amortiguador está roto (subamortiguado), el coche rebota muchas veces sobre un bache. Si el amortiguador es demasiado rígido (sobreamortiguado), el coche baja lentamente sin rebotar. El amortiguamiento crítico es el ajuste perfecto para volver al equilibrio lo más rápido posible.
+</div>
+</div>
+</section>
+
+<!-- ══════════════════════════════
+     §3 ECUACIÓN DE MOVIMIENTO
+════════════════════════════════ -->
+<section id="ecuacion">
+<div class="section-header">
+  <div class="section-num">3</div>
+  <h2>Ecuación de movimiento</h2>
+</div>
+
+<div class="card card-blue">
+<h3 style="color:var(--blue);margin-bottom:.8rem">3.1 Derivación desde la Segunda Ley de Newton</h3>
+<p>Aplicando $\sum F = ma$ al sistema masa–resorte–amortiguador, y reorganizando:</p>
+
+<div class="box box-formula">
+$$m\frac{d^2x}{dt^2} + b\frac{dx}{dt} + kx = 0 \tag{1}$$
+</div>
+
+<p>Esta es una <strong>ecuación diferencial ordinaria lineal de segundo orden, homogénea, con coeficientes constantes</strong>. Cada término tiene un significado físico preciso:</p>
+
+<table class="param-table">
+<thead><tr><th>Término</th><th>Expresión</th><th>Significado físico</th></tr></thead>
+<tbody>
+<tr><td>Inercia</td><td>$m\ddot{x}$</td><td>Fuerza neta = masa × aceleración (2ª ley de Newton)</td></tr>
+<tr><td>Fricción viscosa</td><td>$b\dot{x}$</td><td>Fuerza disipativa proporcional a la velocidad; convierte energía mecánica en calor</td></tr>
+<tr><td>Fuerza elástica</td><td>$kx$</td><td>Fuerza restauradora proporcional al desplazamiento (ley de Hooke)</td></tr>
+</tbody>
+</table>
+
+<h3 style="color:var(--blue);margin-top:1.3rem;margin-bottom:.7rem">3.2 Forma estándar — parámetros adimensionales</h3>
+<p>Dividiendo la ecuación (1) entre $m$ e introduciendo dos parámetros naturales del sistema:</p>
+
+<div class="box box-formula">
+$$\boxed{\frac{d^2x}{dt^2} + 2\gamma\frac{dx}{dt} + \omega_0^2\, x = 0} \tag{2}$$
+</div>
+
+<table class="param-table">
+<thead><tr><th>Parámetro</th><th>Definición</th><th>Unidades</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td>$\omega_0 = \sqrt{k/m}$</td><td>Frecuencia angular natural</td><td>rad/s</td><td>Frecuencia de oscilación <em>sin</em> amortiguamiento ($b=0$)</td></tr>
+<tr><td>$\gamma = b/(2m)$</td><td>Factor de amortiguamiento</td><td>rad/s</td><td>Mide la tasa de decaimiento de la amplitud; $\gamma \geq 0$</td></tr>
+<tr><td>$\zeta = \gamma/\omega_0$</td><td>Relación de amortiguamiento</td><td>adimensional</td><td>Clasifica el régimen: $\zeta < 1$ sub., $\zeta=1$ crítico, $\zeta>1$ sobre.</td></tr>
+</tbody>
+</table>
+
+<div class="box box-nota">
+<strong>📌 ¿Por qué aparece el 2 en $2\gamma$?</strong> Es una elección de convención que simplifica la expresión de las raíces de la ecuación característica. Con esta forma, el exponente de decaimiento de la amplitud es exactamente $e^{-\gamma t}$, sin factores numéricos adicionales.
+</div>
+</div>
+</section>
+
+<!-- ══════════════════════════════
+     §4 ANEXO MATEMÁTICO — ED
+════════════════════════════════ -->
+<section id="matematica">
+<div class="section-header">
+  <div class="section-num">4</div>
+  <h2>Anexo matemático — Ecuaciones diferenciales de 2.° orden</h2>
+</div>
+
+<div class="card card-purple">
+<h3 style="color:var(--purple);margin-bottom:.8rem">4.1 Tipo de ecuación y teorema de existencia</h3>
+<p>La ecuación (2) pertenece a la familia de las <strong>EDO lineales de segundo orden con coeficientes constantes</strong>. La teoría garantiza que para condiciones iniciales $x(0)=x_0$, $\dot{x}(0)=v_0$, existe una única solución de clase $C^\infty$ definida para todo $t \geq 0$.</p>
+
+<p>La solución general de la ecuación <em>homogénea</em> $L[x] = 0$ es una <strong>combinación lineal de dos soluciones linealmente independientes</strong>:</p>
+<div class="box box-formula">
+$$x(t) = C_1\, x_1(t) + C_2\, x_2(t)$$
+</div>
+<p>El espacio de soluciones tiene dimensión 2 (tantas como el orden de la ecuación), y las constantes $C_1, C_2$ se determinan con las condiciones iniciales.</p>
+
+<h3 style="color:var(--purple);margin-top:1.3rem;margin-bottom:.7rem">4.2 Método de la ecuación característica</h3>
+<p>Se propone una solución de la forma $x(t) = e^{rt}$ (exponencial compleja). Sustituyendo en (2):</p>
+
+<div class="box box-formula">
+\begin{align}
+r^2 e^{rt} + 2\gamma\, r\, e^{rt} + \omega_0^2\, e^{rt} &= 0 \notag\\
+e^{rt}(r^2 + 2\gamma r + \omega_0^2) &= 0 \notag
+\end{align}
+</div>
+
+<p>Como $e^{rt} \neq 0$ para todo $t$, debemos resolver el <strong>polinomio característico</strong>:</p>
+
+<div class="box box-formula">
+$$\boxed{r^2 + 2\gamma r + \omega_0^2 = 0} \tag{Ec. Característica}$$
+</div>
+
+<p>Aplicando la fórmula cuadrática:</p>
+
+<div class="box box-formula">
+$$r_{1,2} = \frac{-2\gamma \pm \sqrt{4\gamma^2 - 4\omega_0^2}}{2} = -\gamma \pm \sqrt{\gamma^2 - \omega_0^2} \tag{3}$$
+</div>
+
+<h3 style="color:var(--purple);margin-top:1.3rem;margin-bottom:.7rem">4.3 El discriminante decide el régimen</h3>
+<p>Todo depende del signo del discriminante $\Delta = \gamma^2 - \omega_0^2$:</p>
+
+<div class="case-grid">
+  <div class="case-sub">
+    <span class="label label-sub">Caso I: $\Delta < 0$</span>
+    <h3 style="margin-top:.5rem">$\gamma < \omega_0$ → Subamortiguado</h3>
+    <p style="font-size:.9rem">Las raíces son <strong>complejas conjugadas</strong>:
+    $$r_{1,2} = -\gamma \pm i\,\omega_d, \quad \omega_d = \sqrt{\omega_0^2 - \gamma^2}$$
+    Las soluciones base: $e^{-\gamma t}\cos(\omega_d t)$ y $e^{-\gamma t}\sin(\omega_d t)$</p>
+  </div>
+  <div class="case-crit">
+    <span class="label label-crit">Caso II: $\Delta = 0$</span>
+    <h3 style="margin-top:.5rem">$\gamma = \omega_0$ → Críticamente amortiguado</h3>
+    <p style="font-size:.9rem">Raíz <strong>real doble</strong>: $r = -\gamma$
+    <br>Para obtener dos soluciones independientes se usa el método de reducción de orden:
+    $$x_1 = e^{-\gamma t}, \quad x_2 = t\,e^{-\gamma t}$$</p>
+  </div>
+  <div class="case-sobre">
+    <span class="label label-sobre">Caso III: $\Delta > 0$</span>
+    <h3 style="margin-top:.5rem">$\gamma > \omega_0$ → Sobreamortiguado</h3>
+    <p style="font-size:.9rem">Dos raíces <strong>reales distintas y negativas</strong>:
+    $$r_{1,2} = -\gamma \pm \sqrt{\gamma^2 - \omega_0^2}$$
+    Ambas raíces son negativas porque $\sqrt{\gamma^2-\omega_0^2} < \gamma$.</p>
+  </div>
+</div>
+
+<h3 style="color:var(--purple);margin-top:1.3rem;margin-bottom:.7rem">4.4 Wronskiano y lineal independencia</h3>
+<p>Para verificar que dos soluciones $x_1, x_2$ forman una base válida, calculamos el <strong>Wronskiano</strong> $W(x_1,x_2)$:</p>
+<div class="box box-formula">
+$$W(x_1,x_2)(t) = \begin{vmatrix} x_1(t) & x_2(t) \\ \dot{x}_1(t) & \dot{x}_2(t) \end{vmatrix} = x_1\dot{x}_2 - x_2\dot{x}_1$$
+</div>
+<p>Si $W \neq 0$ en algún punto del intervalo, las soluciones son linealmente independientes y la solución general es $x = C_1x_1 + C_2x_2$. Se puede demostrar que en los tres casos, $W(0) \neq 0$. ✓</p>
+
+<h3 style="color:var(--purple);margin-top:1.3rem;margin-bottom:.7rem">4.5 Aplicación de condiciones iniciales</h3>
+<p>Dados $x(0) = x_0$ y $\dot{x}(0) = v_0$, se resuelve el sistema lineal $2\times 2$:</p>
+<div class="box box-formula">
+$$\begin{cases} C_1 x_1(0) + C_2 x_2(0) = x_0 \\ C_1 \dot{x}_1(0) + C_2 \dot{x}_2(0) = v_0 \end{cases}$$
+</div>
+<p>La solución de este sistema siempre existe y es única porque el determinante del sistema es precisamente el Wronskiano $W(0) \neq 0$.</p>
+</div>
+</section>
+
+<!-- ══════════════════════════════
+     §5 SOLUCIÓN GENERAL
+════════════════════════════════ -->
+<section id="solucion">
+<div class="section-header">
+  <div class="section-num">5</div>
+  <h2>Solución general — los tres casos</h2>
+</div>
+
+<div class="card card-blue">
+
+<!-- SUBAMORTIGUADO -->
+<h3 style="color:var(--blue);margin-bottom:.7rem">⚡ Caso I: Sistema subamortiguado ($\gamma < \omega_0$, o $\zeta < 1$)</h3>
+
+<div class="box box-formula">
+$$x(t) = A\, e^{-\gamma t}\cos(\omega_d\, t + \varphi) \tag{4}$$
+$$\text{donde} \quad \omega_d = \sqrt{\omega_0^2 - \gamma^2} \quad \text{(frecuencia angular amortiguada)}$$
+</div>
+
+<p>La amplitud no es constante: es $A(t) = A\,e^{-\gamma t}$, que decrece exponencialmente. Las constantes $A$ y $\varphi$ se determinan con las condiciones iniciales:</p>
+
+<div class="box box-formula">
+$$A = \sqrt{x_0^2 + \left(\frac{v_0 + \gamma x_0}{\omega_d}\right)^2}, \qquad \tan\varphi = -\frac{v_0 + \gamma x_0}{\omega_d\, x_0}$$
+</div>
+
+<div class="box box-nota">
+<strong>Interpretación física:</strong> Es como un columpio bien engrasado que sigue oscilando, pero cada ciclo tiene menor amplitud. El factor $e^{-\gamma t}$ actúa como una "envolvente" que "aprieta" suavemente la curva sinusoidal hacia el eje. Matemáticamente, la solución es el producto de una exponencial decreciente (amortiguamiento) por una sinusoide (oscilación).
+</div>
+
+<p><strong>Período amortiguado:</strong> $T_d = 2\pi/\omega_d > T_0 = 2\pi/\omega_0$. El amortiguamiento <em>aumenta</em> el período: las oscilaciones son más lentas que en el caso ideal.</p>
+
+<p><strong>Factor de calidad:</strong> mide cuántas oscilaciones completa el sistema antes de perder la mayor parte de su energía:
+$$Q = \frac{\omega_0}{2\gamma} = \frac{\omega_0\, m}{b}$$
+Un diapasón tiene $Q \sim 1000$; un resorte con amortiguación fuerte tiene $Q \sim 1$.</p>
+
+<p><strong>Decremento logarítmico:</strong> cociente entre amplitudes de ciclos consecutivos:
+$$\delta = \ln\frac{x(t)}{x(t+T_d)} = \gamma T_d = \frac{2\pi\gamma}{\omega_d}$$
+Se usa experimentalmente para determinar $\gamma$ midiendo la caída de amplitud.</p>
+
+<div style="margin:1.2rem 0;border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.22)">
+  <img src="img_envolvente.png" alt="Onda amortiguada con envolvente exponencial"
+       style="width:100%;display:block;">
+  <p style="font-size:.78rem;color:#555;text-align:center;margin:0;padding:.4rem .6rem;background:#0D1B2A;font-style:italic;color:#8899AA;">
+    Solución subamortiguada $x(t)=A\,e^{-\gamma t}\cos(\omega_d t+\varphi)$ con envolvente $\pm A\,e^{-\gamma t}$ (naranja discontinuo)
+  </p>
+</div>
+
+<hr style="margin:1.5rem 0;border-color:#E0E0E0">
+
+<!-- CRÍTICAMENTE AMORTIGUADO -->
+<h3 style="color:var(--green);margin-bottom:.7rem">🎯 Caso II: Sistema críticamente amortiguado ($\gamma = \omega_0$, o $\zeta = 1$)</h3>
+
+<div class="box box-formula" style="background:var(--green-light);border-color:#A5D6A7">
+$$x(t) = (C_1 + C_2\, t)\, e^{-\gamma t} \tag{5}$$
+</div>
+
+<p>Con condiciones iniciales $x(0) = x_0$, $\dot{x}(0) = v_0$:</p>
+<div class="box box-formula" style="background:var(--green-light);border-color:#A5D6A7">
+$$C_1 = x_0, \qquad C_2 = v_0 + \gamma x_0$$
+</div>
+
+<div class="box box-nota">
+<strong>¿Por qué aparece el término $t\,e^{-\gamma t}$?</strong> Cuando la raíz doble es $r = -\gamma$, la función $e^{-\gamma t}$ no da dos soluciones independientes. Se aplica la <em>reducción de orden de d'Alembert</em>: se propone $x_2 = v(t)\,e^{-\gamma t}$ y se obtiene que $v(t) = t$ es la segunda solución. Este es un fenómeno genuinamente especial de las raíces repetidas.
+</div>
+
+<p><strong>Importancia práctica:</strong> El sistema críticamente amortiguado regresa al equilibrio en el <em>tiempo mínimo posible</em> sin oscilar. Es el "punto de diseño" ideal para amortiguadores de puertas automáticas, sistemas de control de misiles y prótesis robóticas: retorno rápido sin sobredisparo (overshoot).</p>
+
+<hr style="margin:1.5rem 0;border-color:#E0E0E0">
+
+<!-- SOBREAMORTIGUADO -->
+<h3 style="color:var(--red);margin-bottom:.7rem">🐌 Caso III: Sistema sobreamortiguado ($\gamma > \omega_0$, o $\zeta > 1$)</h3>
+
+<div class="box box-formula" style="background:var(--red-light);border-color:#EF9A9A">
+$$x(t) = C_1\, e^{r_1 t} + C_2\, e^{r_2 t} \tag{6}$$
+$$r_{1,2} = -\gamma \pm \sqrt{\gamma^2 - \omega_0^2} \quad (\text{ambas negativas: } r_1 > r_2)$$
+</div>
+
+<div class="box box-nota">
+<strong>Interpretación física:</strong> Imagine la misma masa pero en miel espesa en vez de agua. Cuando la desplaza y suelta, regresa al equilibrio lentamente, sin oscilar en absoluto. Tiene dos constantes de tiempo: $\tau_1 = 1/|r_1|$ (decaimiento rápido inicial) y $\tau_2 = 1/|r_2|$ (decaimiento lento posterior). El sistema "se arrastra" hacia el equilibrio.
+</div>
+
+<div class="box box-alerta">
+<strong>⚠ Paradoja del sobre-amortiguamiento:</strong> Aunque intuitivamente parece que "más amortiguamiento = mejor", el sistema sobreamortiguado regresa al equilibrio <em>más lentamente</em> que el críticamente amortiguado. Por esta razón, los ingenieros diseñan sistemas cerca del punto crítico, no muy por encima de él.
+</div>
+
+</div>
+</section>
+
+<!-- ══════════════════════════════
+     §6 CLASIFICACIÓN
+════════════════════════════════ -->
+<section id="clasificacion">
+<div class="section-header">
+  <div class="section-num">6</div>
+  <h2>Clasificación del movimiento</h2>
+</div>
+
+<div class="card card-teal">
+<table class="param-table">
+<thead>
+<tr>
+  <th>Clasificación</th><th>Condición</th><th>$\zeta$</th><th>Raíces</th><th>Comportamiento</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><span class="label label-sub">Subamortiguado</span></td>
+  <td>$\gamma < \omega_0$</td><td>$\zeta < 1$</td>
+  <td>Complejas conjugadas</td>
+  <td>Oscila con amplitud decreciente. Regresa al equilibrio pasando por él varias veces.</td>
+</tr>
+<tr>
+  <td><span class="label label-crit">Críticamente amortiguado</span></td>
+  <td>$\gamma = \omega_0$</td><td>$\zeta = 1$</td>
+  <td>Real doble $r = -\gamma$</td>
+  <td>Regresa al equilibrio en tiempo mínimo. No oscila. Frontera entre oscilatorio y aperiódico.</td>
+</tr>
+<tr>
+  <td><span class="label label-sobre">Sobreamortiguado</span></td>
+  <td>$\gamma > \omega_0$</td><td>$\zeta > 1$</td>
+  <td>Dos reales negativas distintas</td>
+  <td>Regreso lento y monotónico. No oscila. Cuanto mayor $\zeta$, más lento el retorno.</td>
+</tr>
+<tr>
+  <td style="color:var(--blue);font-weight:600">No amortiguado (MAS)</td>
+  <td>$\gamma = 0$</td><td>$\zeta = 0$</td>
+  <td>Imaginarias puras $\pm i\omega_0$</td>
+  <td>Oscilación sinusoidal pura, amplitud constante. Caso ideal (sin disipación).</td>
+</tr>
+</tbody>
+</table>
+
+<div style="margin:1.2rem 0;border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.13)">
+  <img src="img_tres_regimenes.png" alt="Comparación de los tres regímenes de amortiguamiento"
+       style="width:100%;display:block;background:#fff;">
+  <p style="font-size:.78rem;color:#555;text-align:center;margin:0;padding:.4rem .6rem;background:#F8FAFC;font-style:italic;">
+    Los tres regímenes del oscilador amortiguado: subamortiguado (azul), críticamente amortiguado (verde) y sobreamortiguado (rojo)
+  </p>
+</div>
+
+<div class="box box-analogia" style="margin-top:1.2rem">
+<strong>🚗 La analogía perfecta — suspensión del automóvil:</strong><br>
+Imagina que conduces sobre un bache:
+<ul style="margin-top:.5rem;padding-left:1.4rem;line-height:2">
+  <li><strong>Subamortiguado ($\zeta < 1$):</strong> El coche rebota varias veces — sensación de barco. Amortiguadores gastados.</li>
+  <li><strong>Críticamente amortiguado ($\zeta = 1$):</strong> El coche cae una sola vez y queda nivelado — la suspensión perfecta.</li>
+  <li><strong>Sobreamortiguado ($\zeta > 1$):</strong> El coche baja muy lentamente después del bache — sensación rígida. Amortiguadores demasiado duros.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ══════════════════════════════
+     §7 PARÁMETROS Y EFECTOS
+════════════════════════════════ -->
+<section id="parametros">
+<div class="section-header">
+  <div class="section-num">7</div>
+  <h2>Parámetros y su efecto en el movimiento</h2>
+</div>
+
+<div class="card card-orange">
+<p>La dinámica del oscilador amortiguado está gobernada por tres parámetros ($m$, $k$, $b$) que se combinan en $\omega_0$ y $\gamma$. Veamos qué ocurre cuando cada uno varía:</p>
+
+<details>
+  <summary>🔵 Efecto de la masa $m$ (con $k$ y $b$ fijos)</summary>
+  <div class="details-body">
+    <p>Al aumentar $m$: $\omega_0 = \sqrt{k/m}$ <strong>disminuye</strong> (oscilaciones más lentas) y $\gamma = b/(2m)$ también <strong>disminuye</strong> (menos amortiguamiento relativo). El sistema "olvida" el amortiguamiento: una masa muy grande oscilará durante mucho tiempo aunque tenga la misma viscosidad $b$.</p>
+    <p><strong>Ejemplo:</strong> Un pendulón de 100 kg en aceite sigue oscilando; una pelota de tenis en el mismo aceite para casi inmediatamente.</p>
+    <div class="box box-formula">$$\text{Duplicar }m \Rightarrow \omega_0 \to \frac{\omega_0}{\sqrt{2}},\quad \gamma \to \frac{\gamma}{2} \Rightarrow \text{el sistema se vuelve más subamortiguado}$$</div>
+  </div>
+</details>
+
+<details>
+  <summary>🌀 Efecto de la constante de resorte $k$ (con $m$ y $b$ fijos)</summary>
+  <div class="details-body">
+    <p>Al aumentar $k$: $\omega_0 = \sqrt{k/m}$ <strong>aumenta</strong> (oscilaciones más rápidas). $\gamma$ no cambia. Pero la relación $\zeta = \gamma/\omega_0$ <strong>disminuye</strong>, haciendo el sistema más subamortiguado.</p>
+    <p><strong>Ejemplo:</strong> Un resorte muy rígido ($k$ grande) produce oscilaciones muy rápidas. El mismo amortiguador que detenía el sistema antes ahora apenas puede seguirle el ritmo.</p>
+    <div class="box box-formula">$$\text{Duplicar }k \Rightarrow \omega_0 \to \sqrt{2}\,\omega_0,\quad \zeta \to \frac{\zeta}{\sqrt{2}} \Rightarrow \text{el sistema se vuelve más subamortiguado}$$</div>
+  </div>
+</details>
+
+<details>
+  <summary>🛢️ Efecto del coeficiente de amortiguamiento $b$ (con $m$ y $k$ fijos)</summary>
+  <div class="details-body">
+    <p>Al aumentar $b$: $\gamma = b/(2m)$ <strong>aumenta</strong> directamente. $\omega_0$ no cambia. Se pasa continuamente del régimen subamortiguado al crítico y luego al sobreamortiguado.</p>
+    <ul style="padding-left:1.4rem;margin-top:.5rem;line-height:1.9">
+      <li>$b < 2\sqrt{km}$: subamortiguado (oscila)</li>
+      <li>$b = 2\sqrt{km}$: críticamente amortiguado (umbral)</li>
+      <li>$b > 2\sqrt{km}$: sobreamortiguado (no oscila)</li>
+    </ul>
+    <p>$b_c = 2\sqrt{km} = 2m\omega_0$ se llama <strong>coeficiente de amortiguamiento crítico</strong>.</p>
+    <div class="box box-formula">$$\omega_d = \omega_0\sqrt{1 - \zeta^2} \quad\Rightarrow\quad \text{cuando }\zeta \to 1^-, \;\omega_d \to 0 \text{ (oscilaciones cada vez más lentas)}$$</div>
+  </div>
+</details>
+
+<details>
+  <summary>📊 Efecto en la amplitud y el período</summary>
+  <div class="details-body">
+    <p>En el caso subamortiguado, la amplitud en el instante $t$ es $A(t) = A_0\,e^{-\gamma t}$. El tiempo de vida media de la amplitud es $\tau = 1/\gamma$. El número de oscilaciones hasta que la amplitud cae al $e^{-1} \approx 37\%$ de su valor inicial es:</p>
+    <div class="box box-formula">$$n_{1/e} = \frac{1}{\gamma T_d} = \frac{\omega_d}{2\pi\gamma} = \frac{\sqrt{1-\zeta^2}}{2\pi\zeta}$$</div>
+    <p>Para $\zeta = 0.1$: unas $\sim 1.59$ oscilaciones hasta el 37%. Para $\zeta = 0.01$: unas $\sim 15.9$ oscilaciones.</p>
+    <p>El período amortiguado es siempre mayor que el natural: $T_d = T_0/\sqrt{1-\zeta^2} > T_0$. Para amortiguamientos pequeños ($\zeta \ll 1$), $T_d \approx T_0$ — la frecuencia cambia muy poco.</p>
+  </div>
+</details>
+
+<details>
+  <summary>🎯 Efecto de las condiciones iniciales</summary>
+  <div class="details-body">
+    <p>En el régimen subamortiguado, las condiciones iniciales determinan $A$ y $\varphi$ pero <em>no el tipo de comportamiento</em> (ese lo determinan los parámetros del sistema). En el caso sobreamortiguado, si $x_0 > 0$ y $v_0 > 0$ (o muy pequeño negativo), el desplazamiento puede crecer brevemente antes de decaer monotónicamente — lo que se llama un <strong>sobredisparo</strong> inicial.</p>
+    <div class="box box-formula">
+    Para el caso sobreamortiguado: $\;x_0 = 1$ m, $v_0 > 0$ puede causar que $x$ crezca antes de decrecer.
+    </div>
+  </div>
+</details>
+</div>
+</section>
+
+<!-- ══════════════════════════════
+     §8 SIMULADOR
+════════════════════════════════ -->
+<section id="simulador">
+<div class="section-header">
+  <div class="section-num">8</div>
+  <h2>Simulador interactivo</h2>
+</div>
+
+<div class="chart-wrap">
+  <canvas id="mainChart" height="280"></canvas>
+  <div class="chart-controls">
+    <div class="ctrl-group">
+      <label>$\omega_0$ (rad/s)</label>
+      <input type="range" id="slW0" min="0.5" max="6" step="0.1" value="2">
+      <span class="ctrl-val" id="valW0">2.0</span>
+    </div>
+    <div class="ctrl-group">
+      <label>$\gamma$ (rad/s)</label>
+      <input type="range" id="slGamma" min="0" max="6" step="0.05" value="0.3">
+      <span class="ctrl-val" id="valGamma">0.30</span>
+    </div>
+    <div class="ctrl-group">
+      <label>$x_0$ (m)</label>
+      <input type="range" id="slX0" min="-2" max="2" step="0.1" value="1">
+      <span class="ctrl-val" id="valX0">1.0</span>
+    </div>
+    <div class="ctrl-group">
+      <label>$v_0$ (m/s)</label>
+      <input type="range" id="slV0" min="-4" max="4" step="0.1" value="0">
+      <span class="ctrl-val" id="valV0">0.0</span>
+    </div>
+    <button class="btn-reset" onclick="resetSim()">↺ Restablecer</button>
+    <span id="regLabel" style="font-weight:700;font-size:.9rem;padding:.3rem .8rem;border-radius:6px"></span>
+  </div>
+</div>
+
+</section>
+
+<!-- ══════════════════════════════
+     §9 ENERGÍA
+════════════════════════════════ -->
+<section id="energia">
+<div class="section-header">
+  <div class="section-num">9</div>
+  <h2>Energía y disipación</h2>
+</div>
+
+<div class="card card-teal">
+<h3 style="color:var(--teal);margin-bottom:.8rem">9.1 Energía mecánica instantánea</h3>
+<p>La energía total del oscilador amortiguado es la suma de energía cinética y potencial elástica:</p>
+<div class="box box-formula">
+$$E(t) = \frac{1}{2}m\dot{x}^2 + \frac{1}{2}kx^2$$
+</div>
+
+<h3 style="color:var(--teal);margin-top:1.2rem;margin-bottom:.7rem">9.2 Decaimiento de la energía</h3>
+<p>Diferenciando $E$ respecto al tiempo y usando la ecuación de movimiento:</p>
+<div class="box box-formula">
+$$\frac{dE}{dt} = m\dot{x}\ddot{x} + kx\dot{x} = \dot{x}(m\ddot{x} + kx) = \dot{x}(-b\dot{x}) = -b\dot{x}^2 \leq 0$$
+</div>
+<div class="box box-nota">
+<strong>Significado:</strong> La energía <em>nunca aumenta</em> (el sistema es disipativo). La tasa de pérdida de energía $b\dot{x}^2$ es proporcional al cuadrado de la velocidad — mayor cuando el sistema se mueve más rápido, cero cuando pasa por el equilibrio.
+</div>
+
+<h3 style="color:var(--teal);margin-top:1.2rem;margin-bottom:.7rem">9.3 Decaimiento exponencial (caso subamortiguado)</h3>
+<p>Para $\zeta \ll 1$, la amplitud $A(t) \approx A_0\,e^{-\gamma t}$, por lo tanto:</p>
+<div class="box box-formula">
+$$E(t) \approx \frac{1}{2}kA_0^2\,e^{-2\gamma t} = E_0\,e^{-2\gamma t} = E_0\,e^{-t/\tau_E}$$
+$$\text{donde } \tau_E = \frac{1}{2\gamma} = \frac{m}{b} \text{ es el tiempo de vida de la energía}$$
+</div>
+
+<div class="box box-analogia">
+<strong>🔋 Analogía con la batería:</strong> La energía del oscilador se comporta como una batería que se descarga exponencialmente. El tiempo de vida $\tau_E = m/b$ dice cuánto tarda la energía en caer a $1/e \approx 37\%$ de su valor inicial. Un sistema muy masivo o poco viscoso tiene batería de larga duración.
+</div>
+
+<h3 style="color:var(--teal);margin-top:1.2rem;margin-bottom:.7rem">9.4 Factor de calidad $Q$ revisitado</h3>
+<div class="box box-formula">
+$$Q = \omega_0\,\tau_E/2 = \frac{\omega_0}{2\gamma} = 2\pi\,\frac{E}{\left|\Delta E\right|_{\text{ciclo}}} = \frac{\text{energía almacenada}}{\text{energía disipada por ciclo}} \cdot 2\pi$$
+</div>
+<table class="param-table">
+<thead><tr><th>Sistema</th><th>$Q$ típico</th><th>Significado</th></tr></thead>
+<tbody>
+<tr><td>Amortiguador de coche</td><td>$\sim 0.5$–$1$</td><td>Retorno rápido sin oscilación</td></tr>
+<tr><td>Oscilador de cuarzo (reloj)</td><td>$10^4$–$10^6$</td><td>Oscila millones de ciclos antes de decaer apreciablemente</td></tr>
+<tr><td>Cavidad de láser</td><td>$10^{10}$–$10^{12}$</td><td>Altísima selectividad de frecuencia</td></tr>
+<tr><td>Péndulo de foucault</td><td>$\sim 10^3$</td><td>Oscila por horas en el Panteón de París</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- ══════════════════════════════
+     §10 ANALOGÍAS Y APLICACIONES
+════════════════════════════════ -->
+<section id="analogias">
+<div class="section-header">
+  <div class="section-num">10</div>
+  <h2>Analogías y aplicaciones</h2>
+</div>
+
+<div class="card card-purple">
+<h3 style="color:var(--purple);margin-bottom:.9rem">10.1 Analogía eléctrica — circuito RLC en serie</h3>
+<p>La ecuación del circuito RLC en serie es matemáticamente <em>idéntica</em> a la del oscilador mecánico:</p>
+
+<div class="box box-formula">
+$$L\frac{d^2q}{dt^2} + R\frac{dq}{dt} + \frac{1}{C}q = 0 \quad \longleftrightarrow \quad m\frac{d^2x}{dt^2} + b\frac{dx}{dt} + kx = 0$$
+</div>
+
+<table class="param-table">
+<thead><tr><th>Mecánico</th><th>Eléctrico</th><th>Analogía</th></tr></thead>
+<tbody>
+<tr><td>Masa $m$</td><td>Inductancia $L$</td><td>Elemento inercial (almacena energía cinética / magnética)</td></tr>
+<tr><td>Amortiguador $b$</td><td>Resistencia $R$</td><td>Elemento disipativo (calor)</td></tr>
+<tr><td>Resorte $1/k$</td><td>Capacitancia $C$</td><td>Elemento restaurador (almacena energía potencial / eléctrica)</td></tr>
+<tr><td>Posición $x$</td><td>Carga $q$</td><td>Variable de estado primaria</td></tr>
+<tr><td>Velocidad $\dot{x}$</td><td>Corriente $I = \dot{q}$</td><td>Derivada de la variable de estado</td></tr>
+<tr><td>$\omega_0 = \sqrt{k/m}$</td><td>$\omega_0 = 1/\sqrt{LC}$</td><td>Frecuencia de resonancia natural</td></tr>
+<tr><td>$\gamma = b/(2m)$</td><td>$\gamma = R/(2L)$</td><td>Factor de amortiguamiento</td></tr>
+</tbody>
+</table>
+
+<h3 style="color:var(--purple);margin-top:1.3rem;margin-bottom:.9rem">10.2 Aplicaciones en ingeniería y ciencias</h3>
+
+<div class="case-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem">
+
+<div class="card" style="border-left:4px solid var(--blue);padding:1rem">
+  <h4 style="color:var(--blue)">🏗 Ingeniería civil</h4>
+  <p style="font-size:.88rem">Amortiguadores sísmicos en rascacielos (e.g., Torre Taipei 101, con un péndulo de 660 toneladas). Diseño de puentes para evitar resonancia por viento (Puente de Tacoma Narrows, 1940).</p>
+</div>
+
+<div class="card" style="border-left:4px solid var(--green);padding:1rem">
+  <h4 style="color:var(--green)">🚗 Automotriz</h4>
+  <p style="font-size:.88rem">Suspensiones con amortiguadores magnetoreológicos (MR), que cambian $b$ en tiempo real según las condiciones del camino. El objetivo es siempre estar cerca del amortiguamiento crítico.</p>
+  <div style="margin-top:.8rem;border-radius:8px;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,.12)">
+    <img src="img_suspension.png" alt="Diagrama de suspensión de automóvil con resorte y amortiguador"
+         style="width:100%;display:block;">
+    <p style="font-size:.75rem;color:#555;text-align:center;margin:0;padding:.35rem .5rem;background:#F1F8E9;font-style:italic;">
+      Sistema de suspensión: resorte $k$ + amortiguador $b$ soportando la masa $m$ del vehículo — los tres elementos del MAS amortiguado
+    </p>
+  </div>
+</div>
+
+<div class="card" style="border-left:4px solid var(--red);padding:1rem">
+  <h4 style="color:var(--red)">⌚ Instrumentos de medición</h4>
+  <p style="font-size:.88rem">Los galvanómetros analógicos se diseñan con $\zeta \approx 0.64$–$0.7$ para que la aguja llegue al valor correcto rápidamente con oscilación mínima. También sísmografos y acelerómetros MEMS.</p>
+</div>
+
+<div class="card" style="border-left:4px solid var(--orange);padding:1rem">
+  <h4 style="color:var(--orange)">🫀 Biomecánica</h4>
+  <p style="font-size:.88rem">El movimiento de las pestañas ciliares, el latido cardíaco modelado como oscilador amortiguado (van der Pol), y la dinámica de proteínas en solución siguen modelos de amortiguamiento viscoso.</p>
+</div>
+
+<div class="card" style="border-left:4px solid var(--purple);padding:1rem">
+  <h4 style="color:var(--purple)">🔊 Acústica</h4>
+  <p style="font-size:.88rem">Las cuerdas de instrumentos musicales vibran como osciladores subamortiguados. El diseño de salas de concierto busca tiempos de reverberación (decaimiento) óptimos para cada género musical.</p>
+</div>
+
+<div class="card" style="border-left:4px solid var(--teal);padding:1rem">
+  <h4 style="color:var(--teal)">📡 Telecomunicaciones</h4>
+  <p style="font-size:.88rem">Los circuitos de sintonía de radio (RLC) usan altos $Q$ para seleccionar frecuencias específicas. Las antenas de telefonía móvil son osciladores RLC de alta $Q$ en las frecuencias de GHz.</p>
+</div>
+
+</div>
+
+<div class="box box-historia" style="margin-top:1.3rem">
+<strong>📖 El Puente de Tacoma Narrows (1940):</strong> El puente de suspensión más largo del mundo en ese momento colapsó 4 meses después de su inauguración, no por resonancia simple sino por <em>flutter aeroelástico</em> — un tipo de inestabilidad relacionada con el amortiguamiento negativo. El amortiguamiento que el viento introducía en lugar de disipar energía, la inyectaba. El video del colapso es hoy un clásico en ingeniería civil y una advertencia permanente sobre los osciladores acoplados al ambiente.
+</div>
+
+<div style="margin-top:1.2rem;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);position:relative;padding-bottom:56.25%;height:0;">
+  <iframe
+    src="https://www.youtube.com/embed/l7W9x4-QQW8"
+    title="Colapso del Puente de Tacoma Narrows (1940)"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allowfullscreen
+    style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;">
+  </iframe>
+</div>
+<p style="font-size:.82rem;color:#777;margin-top:.5rem;text-align:center;">
+  🎬 <em>Colapso del Puente de Tacoma Narrows, 7 de noviembre de 1940 — ejemplo histórico de inestabilidad aeroelástica.</em>
+</p>
+</div>
+</section>
+
+<!-- ══════════════════════════════
+     §11 PROBLEMAS
+════════════════════════════════ -->
+<section id="problemas">
+<div class="section-header">
+  <div class="section-num">11</div>
+  <h2>Problemas — GeoGebra y Python en Colab</h2>
+</div>
+
+<p style="margin-bottom:1.4rem">Los siguientes problemas están diseñados para explorarse computacionalmente. En GeoGebra se pueden manipular parámetros de forma visual; en Python/Colab se implementan métodos numéricos clásicos (Euler, Runge-Kutta, Adams-Moulton) para comparar con la solución analítica.</p>
+
+<!-- PROBLEMA 1 -->
+<div class="prob-card">
+  <div class="prob-header">
+    <h3>Problema 1 — Clasificación y solución analítica</h3>
+    <span class="prob-badge">Nivel básico</span>
+  </div>
+  <div class="prob-body">
+    <div class="tool-tag">🔧 GeoGebra + Python/Colab</div>
+    <p>Un sistema masa-resorte-amortiguador tiene $m = 1\,\text{kg}$, $k = 9\,\text{N/m}$, $b = 2\,\text{N·s/m}$, con condiciones iniciales $x(0) = 1\,\text{m}$, $\dot{x}(0) = 0$.</p>
+    <ol style="padding-left:1.3rem;line-height:2">
+      <li>Calcula $\omega_0$, $\gamma$ y $\zeta$. ¿Qué tipo de movimiento se produce?</li>
+      <li>Escribe la solución analítica $x(t)$ completa con los valores de $A$, $\omega_d$ y $\varphi$.</li>
+      <li>Grafica $x(t)$ en GeoGebra usando los deslizadores para $m$, $k$, $b$ y observa la transición entre regímenes cuando $b$ varía de 0 a 10 N·s/m.</li>
+      <li>En Python, implementa la solución analítica y superpón la solución numérica por Runge-Kutta 4 con paso $h = 0.01\,\text{s}$. Calcula el error máximo en $t \in [0, 20]$ s.</li>
+    </ol>
+    <div class="box box-code">
+<span class="cm"># Python/Colab — Problema 1</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+<span class="cm"># Parámetros</span>
+m, k, b = <span class="num">1.0</span>, <span class="num">9.0</span>, <span class="num">2.0</span>
+x0, v0  = <span class="num">1.0</span>, <span class="num">0.0</span>
+w0  = np.sqrt(k/m)
+gam = b / (<span class="num">2</span>*m)
+wd  = np.sqrt(w0**<span class="num">2</span> - gam**<span class="num">2</span>)  <span class="cm"># solo válido si w0 > gam</span>
+
+<span class="cm"># Solución analítica (subamortiguado)</span>
+phi = np.arctan2(-(v0 + gam*x0), wd*x0)
+A   = x0 / np.cos(phi)
+<span class="fn">x_analitica</span> = <span class="kw">lambda</span> t: A * np.exp(-gam*t) * np.cos(wd*t + phi)
+
+<span class="cm"># Runge-Kutta 4</span>
+<span class="kw">def</span> <span class="fn">rk4</span>(t0, tf, h, x0, v0, m, b, k):
+    t = np.arange(t0, tf+h, h)
+    X = np.zeros(len(t)); V = np.zeros(len(t))
+    X[<span class="num">0</span>], V[<span class="num">0</span>] = x0, v0
+    <span class="kw">for</span> i <span class="kw">in</span> range(len(t)-<span class="num">1</span>):
+        f = <span class="kw">lambda</span> x,v: (-b*v - k*x)/m
+        k1v = f(X[i],V[i]);          k1x = V[i]
+        k2v = f(X[i]+h/2*k1x, V[i]+h/2*k1v); k2x = V[i]+h/2*k1v
+        k3v = f(X[i]+h/2*k2x, V[i]+h/2*k2v); k3x = V[i]+h/2*k2v
+        k4v = f(X[i]+h*k3x,   V[i]+h*k3v);   k4x = V[i]+h*k3v
+        X[i+<span class="num">1</span>] = X[i] + h/6*(k1x+2*k2x+2*k3x+k4x)
+        V[i+<span class="num">1</span>] = V[i] + h/6*(k1v+2*k2v+2*k3v+k4v)
+    <span class="kw">return</span> t, X
+
+t, X_rk4 = rk4(<span class="num">0</span>, <span class="num">20</span>, <span class="num">0.01</span>, x0, v0, m, b, k)
+X_ex = x_analitica(t)
+print(<span class="str">f"Error máximo RK4: {np.max(np.abs(X_rk4 - X_ex)):.2e} m"</span>)
+
+plt.figure(figsize=(<span class="num">10</span>,<span class="num">4</span>))
+plt.plot(t, X_ex, <span class="str">'b-'</span>, lw=<span class="num">2</span>, label=<span class="str">'Analítica'</span>)
+plt.plot(t, X_rk4, <span class="str">'r--'</span>, lw=<span class="num">1.5</span>, label=<span class="str">'RK4 (h=0.01)'</span>)
+plt.xlabel(<span class="str">'t (s)'</span>); plt.ylabel(<span class="str">'x (m)'</span>)
+plt.title(<span class="str">'MAS Amortiguado — Comparación analítica vs RK4'</span>)
+plt.legend(); plt.grid(<span class="kw">True</span>, alpha=<span class="num">.3</span>); plt.tight_layout(); plt.show()
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEMA 2 -->
+<div class="prob-card">
+  <div class="prob-header">
+    <h3>Problema 2 — Transición entre regímenes</h3>
+    <span class="prob-badge">Nivel intermedio</span>
+  </div>
+  <div class="prob-body">
+    <div class="tool-tag">🔧 GeoGebra</div>
+    <p>Con $m = 1\,\text{kg}$, $k = 4\,\text{N/m}$ (→ $\omega_0 = 2\,\text{rad/s}$), $x_0 = 1\,\text{m}$, $v_0 = 0$:</p>
+    <ol style="padding-left:1.3rem;line-height:2">
+      <li>¿Cuál es el valor crítico $b_c$? Calcula la solución para $b = 0.5b_c$, $b = b_c$ y $b = 2b_c$.</li>
+      <li>En GeoGebra, crea un deslizador $b \in [0, 10]$ N·s/m y grafica $x(t)$ con la fórmula correcta para cada régimen (usa condicionales: <code>Si(b &lt; bc, ..., Si(b = bc, ..., ...))</code>).</li>
+      <li>Observa en qué valor de $b$ la función cruza el eje $x=0$ por última vez. ¿Coincide exactamente con $b_c$?</li>
+      <li>¿Qué ocurre cuando $b$ es muy grande? ¿En qué tiempo alcanza el sistema $x = 0.01\,\text{m}$ para $b = 5b_c$?</li>
+    </ol>
+    <div class="box box-nota">
+      <strong>Pista GeoGebra:</strong> Define los parámetros en la vista algebraica: <code>ω₀ = sqrt(k/m)</code>, <code>γ = b/(2m)</code>, <code>ωd = sqrt(max(ω₀²-γ², 0.0001))</code>. Usa <code>Si(γ &lt; ω₀, ...)</code> para seleccionar la fórmula correcta.
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEMA 3 -->
+<div class="prob-card">
+  <div class="prob-header">
+    <h3>Problema 3 — Comparación de métodos numéricos</h3>
+    <span class="prob-badge">Nivel avanzado</span>
+  </div>
+  <div class="prob-body">
+    <div class="tool-tag">🐍 Python/Colab</div>
+    <p>Para el sistema con $m = 1$, $b = 0.2$, $k = 9.81$, condiciones $x(0)=1$, $\dot{x}(0)=0$ en $t \in [0, 30]$ s (como en Vega et al., 2023), implementa y compara:</p>
+    <ol style="padding-left:1.3rem;line-height:2">
+      <li><strong>Euler backward</strong> (implícito) de orden 1</li>
+      <li><strong>Runge-Kutta</strong> de orden 2 (punto medio)</li>
+      <li><strong>Adams-Moulton</strong> de orden 3</li>
+      <li><strong>Runge-Kutta</strong> de orden 4</li>
+      <li>Funciones <code>solve_ivp</code> de SciPy (RK45)</li>
+    </ol>
+    <p>Con paso $h = 0.0075\,\text{s}$, $N = 400$ pasos. Para cada método calcula el <strong>error máximo absoluto</strong> respecto a la solución analítica. Presenta los resultados en una tabla y una gráfica.</p>
+    <div class="box box-code">
+<span class="cm"># Punto de partida — Problema 3</span>
+<span class="kw">from</span> scipy.integrate <span class="kw">import</span> solve_ivp
+
+m, b, k = <span class="num">1.0</span>, <span class="num">0.2</span>, <span class="num">9.81</span>
+x0, v0  = <span class="num">1.0</span>, <span class="num">0.0</span>
+t_span  = (<span class="num">0</span>, <span class="num">30</span>)
+h = <span class="num">0.0075</span>
+
+<span class="cm"># Sistema de EDOs de primer orden: Y = [x, v]</span>
+<span class="kw">def</span> <span class="fn">sistema</span>(t, Y):
+    x, v = Y
+    <span class="kw">return</span> [v, (-b*v - k*x)/m]
+
+<span class="cm"># Scipy RK45</span>
+sol = solve_ivp(<span class="fn">sistema</span>, t_span, [x0, v0],
+                method=<span class="str">'RK45'</span>, max_step=h, dense_output=<span class="kw">True</span>)
+
+<span class="cm"># Implementar los demás métodos y graficar...</span>
+<span class="cm"># (completar según el enunciado)</span>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEMA 4 -->
+<div class="prob-card">
+  <div class="prob-header">
+    <h3>Problema 4 — Decremento logarítmico experimental</h3>
+    <span class="prob-badge">Nivel intermedio</span>
+  </div>
+  <div class="prob-body">
+    <div class="tool-tag">🔧 GeoGebra + 🐍 Python/Colab</div>
+    <p>Simula un experimento de laboratorio para determinar $\gamma$ a partir de los máximos de la oscilación:</p>
+    <ol style="padding-left:1.3rem;line-height:2">
+      <li>Con $m=0.5\,\text{kg}$, $k=8\,\text{N/m}$, $b$ desconocido (elige un valor entre 0.2 y 1.5 para ti), genera la trayectoria $x(t)$ en Python.</li>
+      <li>Añade ruido gaussiano $\mathcal{N}(0, 0.005)$ a los datos simulados (así simulamos medición real).</li>
+      <li>Detecta los máximos locales con <code>scipy.signal.find_peaks</code> y calcula $\delta = \ln(x_n/x_{n+1})$ para pares consecutivos de picos.</li>
+      <li>Estima $\gamma$ a partir del decremento y compara con el valor real. ¿Cuántos picos necesitas para obtener un error menor al 5%?</li>
+    </ol>
+    <div class="box box-code">
+<span class="kw">from</span> scipy.signal <span class="kw">import</span> find_peaks
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Detectar picos de la solución</span>
+peaks, _ = find_peaks(x_datos, height=<span class="num">0</span>)
+A_peaks = x_datos[peaks]
+t_peaks = t[peaks]
+
+<span class="cm"># Decremento logarítmico por pares</span>
+deltas = np.log(A_peaks[:-<span class="num">1</span>] / A_peaks[<span class="num">1</span>:])
+Td_est  = np.mean(np.diff(t_peaks))       <span class="cm"># período amortiguado estimado</span>
+gam_est = np.mean(deltas) / Td_est         <span class="cm"># γ estimado</span>
+print(<span class="str">f"γ real: {gam_real:.4f}, γ estimado: {gam_est:.4f}"</span>)
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEMA 5 -->
+<div class="prob-card">
+  <div class="prob-header">
+    <h3>Problema 5 — Energía y disipación</h3>
+    <span class="prob-badge">Nivel avanzado</span>
+  </div>
+  <div class="prob-body">
+    <div class="tool-tag">🐍 Python/Colab</div>
+    <p>Con $m=1$, $k=4$, $b=1$ (subamortiguado), $x_0=1$, $v_0=0$:</p>
+    <ol style="padding-left:1.3rem;line-height:2">
+      <li>Calcula y grafica $E_K(t)=\frac{1}{2}m\dot{x}^2$, $E_P(t)=\frac{1}{2}kx^2$ y $E(t)=E_K+E_P$ en el mismo gráfico.</li>
+      <li>Integra numéricamente la potencia disipada: $W_{\text{dis}}(t)=\int_0^t b\dot{x}^2\,dt'$ y verifica que $E(0) - E(t) = W_{\text{dis}}(t)$.</li>
+      <li>¿En qué instantes es máxima la disipación? ¿Coincide con el paso por el equilibrio ($x=0$)?</li>
+      <li>Calcula el tiempo $\tau_E = m/b$ y verifica que $E(\tau_E) \approx E_0/e$. ¿Cuántos ciclos completó el sistema en ese tiempo?</li>
+    </ol>
+  </div>
+</div>
+
+<!-- PROBLEMA 6 -->
+<div class="prob-card">
+  <div class="prob-header">
+    <h3>Problema 6 — Análisis de fase</h3>
+    <span class="prob-badge">Nivel avanzado — Bonus</span>
+  </div>
+  <div class="prob-body">
+    <div class="tool-tag">🔧 GeoGebra + 🐍 Python</div>
+    <p>El <strong>diagrama de fase</strong> o retrato de fase muestra $\dot{x}$ vs $x$ (velocidad vs posición). Para el oscilador amortiguado, este diagrama revela la espiral hacia el origen.</p>
+    <ol style="padding-left:1.3rem;line-height:2">
+      <li>En GeoGebra, crea el retrato de fase usando la herramienta de campo vectorial: <code>CampoVectorial((v, (-b·v-k·x)/m), -2≤x≤2, -4≤v≤4)</code>.</li>
+      <li>Traza varias trayectorias con diferentes condiciones iniciales. ¿Qué tipo de punto fijo es el origen para los tres casos ($\zeta < 1$, $\zeta=1$, $\zeta > 1$)?</li>
+      <li>En Python, grafica las curvas de nivel de la energía $E(x,v)=\frac{1}{2}mv^2+\frac{1}{2}kx^2=\text{const}$ (elipses) y superpón la trayectoria espiral. ¿La trayectoria corta las elipses de energía hacia el interior?</li>
+    </ol>
+    <div class="box box-nota">
+      <strong>Conceptos de sistemas dinámicos:</strong> Para $\zeta < 1$, el origen es un <em>foco estable</em> (espiral hacia adentro). Para $\zeta > 1$, es un <em>nodo estable</em> (convergencia monotónica). Para $\zeta = 1$, es un <em>nodo degenerado</em> — la frontera entre los dos tipos.
+    </div>
+  </div>
+</div>
+
+</section>
+
+<!-- REFERENCIAS -->
+<div class="card card-gold" style="margin-top:2rem">
+<h3 style="color:var(--orange);margin-bottom:.8rem">📚 Referencias</h3>
+<ul style="padding-left:1.4rem;line-height:2;font-size:.93rem">
+  <li>Vega, S., Jara, J., Vega, O., González, G. & Vargas, C. (2023). <em>Resolviendo la ecuación del movimiento armónico amortiguado mediante algunos métodos numéricos.</em> Reportes Científicos de la FACEN, 14(1), 91–97.</li>
+  <li>Pérez Alcázar, J. A. (2020). <em>Ecuaciones diferenciales y sistemas dinámicos, Tomo II.</em> Universidad EAN, Bogotá.</li>
+  <li>Rayleigh, Lord (1877). <em>The Theory of Sound.</em> Macmillan & Co., London.</li>
+  <li>Young, H. D. & Freedman, R. A. (2018). <em>Física Universitaria, Volumen 1</em> (14.ª ed.). Pearson.</li>
+  <li>Simmons, G. F. (2017). <em>Ecuaciones Diferenciales con Aplicaciones y Notas Históricas</em> (3.ª ed.). McGraw-Hill.</li>
+</ul>
+</div>
+
+</div><!-- /wrap -->
+
+<!-- FOOTER -->
+<footer>
+  <p>Movimiento Armónico Simple Amortiguado — Material didáctico universitario</p>
+  <p style="margin-top:.4rem">Ecuaciones renderizadas con <a href="https://www.mathjax.org">MathJax</a> · Gráficas con <a href="https://www.chartjs.org">Chart.js</a></p>
+</footer>
+
+<!-- ══════════════════════════════════
+     SIMULADOR — JavaScript
+══════════════════════════════════ -->
+<script>
+// ── Compute solution ──────────────────────────────────────────
+function computeSolution(w0, gamma, x0, v0, tMax, dt){
+  const N = Math.round(tMax/dt)+1;
+  const t=[],x=[],env_p=[],env_m=[];
+  const zeta = gamma/w0;
+
+  for(let i=0;i<N;i++){
+    const ti = i*dt;
+    t.push(ti);
+
+    let xi;
+    if(Math.abs(zeta-1)<1e-9){ // critically damped
+      const C1=x0, C2=v0+gamma*x0;
+      xi=(C1+C2*ti)*Math.exp(-gamma*ti);
+    } else if(zeta<1){ // underdamped
+      const wd=Math.sqrt(w0*w0-gamma*gamma);
+      const phi=Math.atan2(-(v0+gamma*x0),(wd*x0));
+      const A = x0/Math.cos(phi) || Math.sqrt(x0*x0+Math.pow((v0+gamma*x0)/wd,2));
+      xi=A*Math.exp(-gamma*ti)*Math.cos(wd*ti+phi);
+      env_p.push(Math.abs(A)*Math.exp(-gamma*ti));
+      env_m.push(-Math.abs(A)*Math.exp(-gamma*ti));
+    } else { // overdamped
+      const sq=Math.sqrt(gamma*gamma-w0*w0);
+      const r1=-gamma+sq, r2=-gamma-sq;
+      const C2=(v0-r1*x0)/(r2-r1), C1=x0-C2;
+      xi=C1*Math.exp(r1*ti)+C2*Math.exp(r2*ti);
+    }
+    x.push(xi);
+    if(zeta>=1){env_p.push(null);env_m.push(null);}
+  }
+  return {t,x,env_p,env_m,zeta};
+}
+
+// ── Chart init ────────────────────────────────────────────────
+const ctx = document.getElementById('mainChart').getContext('2d');
+let chart;
+
+function makeChart(data){
+  const labels = data.t.map(v=>v.toFixed(2));
+  const ds = [
+    {label:'x(t)',data:data.x,borderColor:'#1565C0',borderWidth:2,pointRadius:0,tension:.3},
+    {label:'Envolvente +',data:data.env_p,borderColor:'#FF6D00',borderWidth:1,borderDash:[4,4],pointRadius:0,tension:.3},
+    {label:'Envolvente −',data:data.env_m,borderColor:'#FF6D00',borderWidth:1,borderDash:[4,4],pointRadius:0,tension:.3}
+  ];
+  if(chart) chart.destroy();
+  chart = new Chart(ctx,{
+    type:'line',
+    data:{labels, datasets:ds},
+    options:{
+      animation:false,
+      responsive:true,
+      plugins:{
+        legend:{position:'top',labels:{boxWidth:14,font:{size:12}}},
+        tooltip:{mode:'index',intersect:false}
+      },
+      scales:{
+        x:{title:{display:true,text:'t (s)'},ticks:{maxTicksLimit:12},grid:{color:'#E0E0E0'}},
+        y:{title:{display:true,text:'x (m)'},grid:{color:'#E0E0E0'}}
+      }
+    }
+  });
+}
+
+function updateSim(){
+  const w0    = parseFloat(document.getElementById('slW0').value);
+  const gamma = parseFloat(document.getElementById('slGamma').value);
+  const x0    = parseFloat(document.getElementById('slX0').value);
+  const v0    = parseFloat(document.getElementById('slV0').value);
+
+  document.getElementById('valW0').textContent   = w0.toFixed(1);
+  document.getElementById('valGamma').textContent = gamma.toFixed(2);
+  document.getElementById('valX0').textContent   = x0.toFixed(1);
+  document.getElementById('valV0').textContent   = v0.toFixed(1);
+
+  const data = computeSolution(w0, gamma, x0, v0, 20, 0.04);
+  makeChart(data);
+
+  const lbl = document.getElementById('regLabel');
+  const zeta = data.zeta;
+  if(zeta<0.999){
+    lbl.textContent='⚡ Subamortiguado  ζ='+zeta.toFixed(3);
+    lbl.style.background='#BBDEFB';lbl.style.color='#0D47A1';
+  } else if(zeta<=1.001){
+    lbl.textContent='🎯 Críticamente amortiguado  ζ≈1';
+    lbl.style.background='#C8E6C9';lbl.style.color='#1B5E20';
+  } else {
+    lbl.textContent='🐌 Sobreamortiguado  ζ='+zeta.toFixed(3);
+    lbl.style.background='#FFCDD2';lbl.style.color='#B71C1C';
+  }
+}
+
+function resetSim(){
+  document.getElementById('slW0').value=2;
+  document.getElementById('slGamma').value=0.3;
+  document.getElementById('slX0').value=1;
+  document.getElementById('slV0').value=0;
+  updateSim();
+}
+
+['slW0','slGamma','slX0','slV0'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateSim);
+});
+updateSim();
+</script>
+</body>
+</html>
